@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>COM-B Diagnosis & BCT Selector</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .progress-bar {
+            display: flex;
+            background: #f5f5f5;
+            padding: 0;
+        }
+
+        .progress-step {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 500;
+            color: #666;
+            border-bottom: 3px solid #ddd;
+            transition: all 0.3s;
+        }
+
+        .progress-step.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            background: white;
+        }
+
+        .progress-step.completed {
+            color: #10b981;
+            border-bottom-color: #10b981;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 15px;
+        }
+
+        input[type="text"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e5e5;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .question-card {
+            background: #f9fafb;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .question-card h3 {
+            color: #667eea;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        .question-item {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .question-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .question-text {
+            font-weight: 500;
+            margin-bottom: 10px;
+            color: #374151;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .radio-option input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .radio-option label {
+            margin: 0;
+            font-weight: 400;
+            cursor: pointer;
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #f0f0f0;
+        }
+
+        button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .btn-secondary:hover {
+            background: #d1d5db;
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .results-section {
+            margin-bottom: 30px;
+        }
+
+        .results-section h2 {
+            color: #667eea;
+            font-size: 22px;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .target-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            background: #667eea;
+            color: white;
+            border-radius: 20px;
+            margin: 5px;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .bct-list {
+            list-style: none;
+        }
+
+        .bct-item {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        .bct-item:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .bct-title {
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .bct-description {
+            color: #6b7280;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .bct-targets {
+            margin-top: 10px;
+            font-size: 12px;
+            color: #667eea;
+            font-weight: 500;
+        }
+
+        .info-box {
+            background: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+
+        .info-box p {
+            color: #1e40af;
+            line-height: 1.6;
+        }
+
+        .summary-card {
+            background: #f9fafb;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .summary-item {
+            margin-bottom: 15px;
+        }
+
+        .summary-label {
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .summary-value {
+            color: #374151;
+            line-height: 1.6;
+        }
+
+        .no-targets {
+            text-align: center;
+            padding: 40px;
+            color: #6b7280;
+        }
+
+        .no-targets h3 {
+            color: #10b981;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // COM-B Diagnostic Questions
+        const combQuestions = {
+            capability: {
+                title: "Capability",
+                description: "Does the person have the necessary knowledge and skills?",
+                questions: [
+                    {
+                        id: "cap_knowledge",
+                        text: "Does the target population know how to perform the behavior?",
+                        component: "psychological"
+                    },
+                    {
+                        id: "cap_skills",
+                        text: "Does the target population have the necessary skills to perform the behavior?",
+                        component: "physical"
+                    },
+                    {
+                        id: "cap_memory",
+                        text: "Can the target population remember to perform the behavior?",
+                        component: "psychological"
+                    },
+                    {
+                        id: "cap_attention",
+                        text: "Can the target population pay attention to the behavior when needed?",
+                        component: "psychological"
+                    },
+                    {
+                        id: "cap_ability",
+                        text: "Is the target population physically able to perform the behavior?",
+                        component: "physical"
+                    }
+                ]
+            },
+            opportunity: {
+                title: "Opportunity",
+                description: "Does the environment support the behavior?",
+                questions: [
+                    {
+                        id: "opp_time",
+                        text: "Does the target population have enough time to perform the behavior?",
+                        component: "physical"
+                    },
+                    {
+                        id: "opp_resources",
+                        text: "Does the target population have access to necessary resources/equipment?",
+                        component: "physical"
+                    },
+                    {
+                        id: "opp_environment",
+                        text: "Does the physical environment enable the behavior?",
+                        component: "physical"
+                    },
+                    {
+                        id: "opp_social_support",
+                        text: "Do social norms support the behavior?",
+                        component: "social"
+                    },
+                    {
+                        id: "opp_social_cues",
+                        text: "Are there social cues or prompts for the behavior?",
+                        component: "social"
+                    }
+                ]
+            },
+            motivation: {
+                title: "Motivation",
+                description: "Does the person want to perform the behavior?",
+                questions: [
+                    {
+                        id: "mot_beliefs",
+                        text: "Does the target population believe the behavior is beneficial?",
+                        component: "reflective"
+                    },
+                    {
+                        id: "mot_intention",
+                        text: "Does the target population intend to perform the behavior?",
+                        component: "reflective"
+                    },
+                    {
+                        id: "mot_goals",
+                        text: "Is the behavior aligned with the target population's goals?",
+                        component: "reflective"
+                    },
+                    {
+                        id: "mot_emotion",
+                        text: "Does the target population feel positive emotions toward the behavior?",
+                        component: "automatic"
+                    },
+                    {
+                        id: "mot_habit",
+                        text: "Is the behavior already part of the target population's routine?",
+                        component: "automatic"
+                    }
+                ]
+            }
+        };
+
+        // BCT Database with COM-B mappings
+        const bctDatabase = [
+            {
+                id: "bct_1",
+                number: "1.1",
+                name: "Goal setting (behavior)",
+                description: "Set or agree on a goal defined in terms of the behavior to be achieved",
+                targets: ["capability_psychological", "motivation_reflective"]
+            },
+            {
+                id: "bct_2",
+                number: "1.2",
+                name: "Problem solving",
+                description: "Analyze, or prompt the person to analyze, factors influencing the behavior and generate or select strategies that include overcoming barriers",
+                targets: ["capability_psychological", "motivation_reflective"]
+            },
+            {
+                id: "bct_3",
+                number: "1.4",
+                name: "Action planning",
+                description: "Prompt detailed planning of performance of the behavior (must include at least one of context, frequency, duration and intensity)",
+                targets: ["capability_psychological", "motivation_reflective"]
+            },
+            {
+                id: "bct_4",
+                number: "2.2",
+                name: "Feedback on behavior",
+                description: "Monitor and provide informative or evaluative feedback on performance of the behavior",
+                targets: ["capability_psychological", "motivation_reflective"]
+            },
+            {
+                id: "bct_5",
+                number: "2.3",
+                name: "Self-monitoring of behavior",
+                description: "Establish a method for the person to monitor and record their behavior(s) as part of a behavior change strategy",
+                targets: ["capability_psychological", "motivation_reflective"]
+            },
+            {
+                id: "bct_6",
+                number: "3.1",
+                name: "Social support (unspecified)",
+                description: "Advise on, arrange or provide social support or non-contingent praise or reward for performance of the behavior",
+                targets: ["opportunity_social", "motivation_reflective"]
+            },
+            {
+                id: "bct_7",
+                number: "4.1",
+                name: "Instruction on how to perform behavior",
+                description: "Advise or agree on how to perform the behavior",
+                targets: ["capability_physical", "capability_psychological"]
+            },
+            {
+                id: "bct_8",
+                number: "5.1",
+                name: "Information about health consequences",
+                description: "Provide information about health consequences of performing the behavior",
+                targets: ["motivation_reflective"]
+            },
+            {
+                id: "bct_9",
+                number: "6.1",
+                name: "Demonstration of the behavior",
+                description: "Provide an observable sample of the performance of the behavior, directly in person or indirectly",
+                targets: ["capability_physical", "capability_psychological"]
+            },
+            {
+                id: "bct_10",
+                number: "7.1",
+                name: "Prompts/cues",
+                description: "Introduce or define environmental or social stimulus with the purpose of prompting or cueing the behavior",
+                targets: ["capability_psychological", "opportunity_physical", "opportunity_social"]
+            },
+            {
+                id: "bct_11",
+                number: "8.1",
+                name: "Behavioral practice/rehearsal",
+                description: "Prompt practice or rehearsal of the performance of the behavior one or more times in a context or at a time when the performance may not be necessary",
+                targets: ["capability_physical", "capability_psychological"]
+            },
+            {
+                id: "bct_12",
+                number: "8.7",
+                name: "Graded tasks",
+                description: "Set easy-to-perform tasks, making them increasingly difficult, but achievable, until behavior is performed",
+                targets: ["capability_physical", "capability_psychological", "motivation_reflective"]
+            },
+            {
+                id: "bct_13",
+                number: "9.1",
+                name: "Credible source",
+                description: "Present verbal or visual communication from a credible source in favor of or against the behavior",
+                targets: ["motivation_reflective"]
+            },
+            {
+                id: "bct_14",
+                number: "10.4",
+                name: "Social reward",
+                description: "Arrange verbal or non-verbal reward if and only if there has been effort and/or progress in performing the behavior",
+                targets: ["motivation_automatic", "motivation_reflective", "opportunity_social"]
+            },
+            {
+                id: "bct_15",
+                number: "12.1",
+                name: "Restructuring the physical environment",
+                description: "Change, or advise to change the physical environment in order to facilitate performance of the wanted behavior",
+                targets: ["opportunity_physical"]
+            },
+            {
+                id: "bct_16",
+                number: "12.5",
+                name: "Adding objects to the environment",
+                description: "Add objects to the environment in order to facilitate performance of the behavior",
+                targets: ["opportunity_physical"]
+            },
+            {
+                id: "bct_17",
+                number: "13.2",
+                name: "Framing/reframing",
+                description: "Suggest the deliberate adoption of a perspective or new perspective on behavior in order to change cognitions or emotions",
+                targets: ["motivation_reflective", "motivation_automatic"]
+            },
+            {
+                id: "bct_18",
+                number: "15.1",
+                name: "Verbal persuasion about capability",
+                description: "Tell the person that they can successfully perform the wanted behavior, arguing against self-doubts and asserting that they can and will succeed",
+                targets: ["capability_psychological", "motivation_reflective"]
+            },
+            {
+                id: "bct_19",
+                number: "16.3",
+                name: "Vicarious consequences",
+                description: "Prompt observation of the consequences (including rewards and punishments) for others when they perform the behavior",
+                targets: ["motivation_reflective", "motivation_automatic"]
+            },
+            {
+                id: "bct_20",
+                number: "6.2",
+                name: "Social comparison",
+                description: "Draw attention to others' performance to allow comparison with the person's own performance",
+                targets: ["motivation_reflective", "opportunity_social"]
+            }
+        ];
+
+        function App() {
+            const [currentStep, setCurrentStep] = useState(0);
+            const [behaviorData, setBehaviorData] = useState({
+                targetBehavior: '',
+                targetPopulation: '',
+                context: '',
+                currentBehavior: ''
+            });
+            const [combAnswers, setCombAnswers] = useState({});
+            const [identifiedTargets, setIdentifiedTargets] = useState([]);
+            const [recommendedBCTs, setRecommendedBCTs] = useState([]);
+
+            const steps = ['Behavioral Outcome', 'COM-B Diagnosis', 'Identified Targets', 'BCT Recommendations'];
+
+            const handleBehaviorDataChange = (field, value) => {
+                setBehaviorData(prev => ({
+                    ...prev,
+                    [field]: value
+                }));
+            };
+
+            const handleCombAnswer = (questionId, answer) => {
+                setCombAnswers(prev => ({
+                    ...prev,
+                    [questionId]: answer
+                }));
+            };
+
+            const analyzeTargets = () => {
+                const targets = [];
+
+                Object.entries(combAnswers).forEach(([questionId, answer]) => {
+                    if (answer === 'no') {
+                        // Find which question this is
+                        Object.values(combQuestions).forEach(category => {
+                            const question = category.questions.find(q => q.id === questionId);
+                            if (question) {
+                                const targetKey = `${category.title.toLowerCase()}_${question.component}`;
+                                if (!targets.includes(targetKey)) {
+                                    targets.push(targetKey);
+                                }
+                            }
+                        });
+                    }
+                });
+
+                setIdentifiedTargets(targets);
+
+                // Find matching BCTs
+                const matchingBCTs = bctDatabase.filter(bct => {
+                    return bct.targets.some(target => targets.includes(target));
+                });
+
+                setRecommendedBCTs(matchingBCTs);
+            };
+
+            const handleNext = () => {
+                if (currentStep === 1) {
+                    analyzeTargets();
+                }
+                setCurrentStep(prev => Math.min(prev + 1, steps.length - 1));
+            };
+
+            const handleBack = () => {
+                setCurrentStep(prev => Math.max(prev - 1, 0));
+            };
+
+            const isStepComplete = () => {
+                if (currentStep === 0) {
+                    return behaviorData.targetBehavior && behaviorData.targetPopulation;
+                }
+                if (currentStep === 1) {
+                    const allQuestions = [
+                        ...combQuestions.capability.questions,
+                        ...combQuestions.opportunity.questions,
+                        ...combQuestions.motivation.questions
+                    ];
+                    return allQuestions.every(q => combAnswers[q.id] !== undefined);
+                }
+                return true;
+            };
+
+            const formatTargetName = (target) => {
+                const parts = target.split('_');
+                return parts.map(p => p.charAt(0).toUpperCase() + p.slice(1)).join(' - ');
+            };
+
+            return (
+                <div className="container">
+                    <div className="header">
+                        <h1>COM-B Diagnosis & BCT Selector</h1>
+                        <p>Design evidence-based behavior change interventions</p>
+                    </div>
+
+                    <div className="progress-bar">
+                        {steps.map((step, index) => (
+                            <div
+                                key={index}
+                                className={`progress-step ${
+                                    index === currentStep ? 'active' :
+                                    index < currentStep ? 'completed' : ''
+                                }`}
+                            >
+                                {step}
+                            </div>
+                        ))}
+                    </div>
+
+                    <div className="content">
+                        {currentStep === 0 && (
+                            <div>
+                                <h2 style={{marginBottom: '20px', color: '#374151'}}>Describe Your Behavioral Outcome</h2>
+
+                                <div className="info-box">
+                                    <p>Start by clearly defining the behavior you want to change and who you're targeting. This will guide the diagnostic process.</p>
+                                </div>
+
+                                <div className="form-group">
+                                    <label>What is the target behavior?*</label>
+                                    <input
+                                        type="text"
+                                        placeholder="e.g., Regular physical activity, Medication adherence, Healthy eating"
+                                        value={behaviorData.targetBehavior}
+                                        onChange={(e) => handleBehaviorDataChange('targetBehavior', e.target.value)}
+                                    />
+                                </div>
+
+                                <div className="form-group">
+                                    <label>Who is the target population?*</label>
+                                    <input
+                                        type="text"
+                                        placeholder="e.g., Adults with type 2 diabetes, University students, Office workers"
+                                        value={behaviorData.targetPopulation}
+                                        onChange={(e) => handleBehaviorDataChange('targetPopulation', e.target.value)}
+                                    />
+                                </div>
+
+                                <div className="form-group">
+                                    <label>What is the context?</label>
+                                    <textarea
+                                        placeholder="Describe when, where, and how the behavior should be performed..."
+                                        value={behaviorData.context}
+                                        onChange={(e) => handleBehaviorDataChange('context', e.target.value)}
+                                    />
+                                </div>
+
+                                <div className="form-group">
+                                    <label>What is the current behavior/baseline?</label>
+                                    <textarea
+                                        placeholder="Describe what the target population currently does..."
+                                        value={behaviorData.currentBehavior}
+                                        onChange={(e) => handleBehaviorDataChange('currentBehavior', e.target.value)}
+                                    />
+                                </div>
+                            </div>
+                        )}
+
+                        {currentStep === 1 && (
+                            <div>
+                                <h2 style={{marginBottom: '20px', color: '#374151'}}>COM-B Diagnosis</h2>
+
+                                <div className="info-box">
+                                    <p>Answer the following questions to identify barriers to the target behavior. Select "No" if this is a barrier that needs to be addressed.</p>
+                                </div>
+
+                                {Object.entries(combQuestions).map(([key, category]) => (
+                                    <div key={key} className="question-card">
+                                        <h3>{category.title}</h3>
+                                        <p style={{color: '#6b7280', marginBottom: '15px', fontSize: '14px'}}>{category.description}</p>
+
+                                        {category.questions.map((question) => (
+                                            <div key={question.id} className="question-item">
+                                                <div className="question-text">{question.text}</div>
+                                                <div className="radio-group">
+                                                    <div className="radio-option">
+                                                        <input
+                                                            type="radio"
+                                                            id={`${question.id}_yes`}
+                                                            name={question.id}
+                                                            value="yes"
+                                                            checked={combAnswers[question.id] === 'yes'}
+                                                            onChange={(e) => handleCombAnswer(question.id, e.target.value)}
+                                                        />
+                                                        <label htmlFor={`${question.id}_yes`}>Yes</label>
+                                                    </div>
+                                                    <div className="radio-option">
+                                                        <input
+                                                            type="radio"
+                                                            id={`${question.id}_no`}
+                                                            name={question.id}
+                                                            value="no"
+                                                            checked={combAnswers[question.id] === 'no'}
+                                                            onChange={(e) => handleCombAnswer(question.id, e.target.value)}
+                                                        />
+                                                        <label htmlFor={`${question.id}_no`}>No (Barrier)</label>
+                                                    </div>
+                                                    <div className="radio-option">
+                                                        <input
+                                                            type="radio"
+                                                            id={`${question.id}_unsure`}
+                                                            name={question.id}
+                                                            value="unsure"
+                                                            checked={combAnswers[question.id] === 'unsure'}
+                                                            onChange={(e) => handleCombAnswer(question.id, e.target.value)}
+                                                        />
+                                                        <label htmlFor={`${question.id}_unsure`}>Unsure</label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+
+                        {currentStep === 2 && (
+                            <div>
+                                <h2 style={{marginBottom: '20px', color: '#374151'}}>Identified Targets</h2>
+
+                                <div className="summary-card">
+                                    <div className="summary-item">
+                                        <div className="summary-label">Target Behavior:</div>
+                                        <div className="summary-value">{behaviorData.targetBehavior}</div>
+                                    </div>
+                                    <div className="summary-item">
+                                        <div className="summary-label">Target Population:</div>
+                                        <div className="summary-value">{behaviorData.targetPopulation}</div>
+                                    </div>
+                                </div>
+
+                                {identifiedTargets.length > 0 ? (
+                                    <>
+                                        <div className="info-box">
+                                            <p>Based on your responses, the following COM-B components have been identified as barriers that need to be addressed:</p>
+                                        </div>
+
+                                        <div className="results-section">
+                                            <h3 style={{marginBottom: '15px', color: '#374151'}}>Target Components:</h3>
+                                            <div>
+                                                {identifiedTargets.map((target, index) => (
+                                                    <span key={index} className="target-badge">
+                                                        {formatTargetName(target)}
+                                                    </span>
+                                                ))}
+                                            </div>
+                                        </div>
+
+                                        <div style={{marginTop: '30px', padding: '20px', background: '#f0fdf4', borderRadius: '8px'}}>
+                                            <p style={{color: '#166534', lineHeight: '1.6'}}>
+                                                <strong>Next Step:</strong> Based on these identified barriers, we will recommend specific Behavior Change Techniques (BCTs) that target these components.
+                                            </p>
+                                        </div>
+                                    </>
+                                ) : (
+                                    <div className="no-targets">
+                                        <h3>No Barriers Identified</h3>
+                                        <p>Based on your responses, no significant barriers were identified. The target population appears to have the capability, opportunity, and motivation to perform the behavior.</p>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {currentStep === 3 && (
+                            <div>
+                                <h2 style={{marginBottom: '20px', color: '#374151'}}>Recommended Behavior Change Techniques</h2>
+
+                                {recommendedBCTs.length > 0 ? (
+                                    <>
+                                        <div className="info-box">
+                                            <p>The following BCTs are recommended based on the identified barriers. Each BCT targets one or more of the COM-B components you identified.</p>
+                                        </div>
+
+                                        <div className="results-section">
+                                            <h3 style={{marginBottom: '15px', color: '#374151'}}>
+                                                {recommendedBCTs.length} Recommended BCT{recommendedBCTs.length !== 1 ? 's' : ''}:
+                                            </h3>
+
+                                            <ul className="bct-list">
+                                                {recommendedBCTs.map((bct) => (
+                                                    <li key={bct.id} className="bct-item">
+                                                        <div className="bct-title">
+                                                            {bct.number}. {bct.name}
+                                                        </div>
+                                                        <div className="bct-description">
+                                                            {bct.description}
+                                                        </div>
+                                                        <div className="bct-targets">
+                                                            Targets: {bct.targets.filter(t => identifiedTargets.includes(t)).map(formatTargetName).join(', ')}
+                                                        </div>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </div>
+
+                                        <div style={{marginTop: '30px', padding: '20px', background: '#fef3c7', borderRadius: '8px'}}>
+                                            <p style={{color: '#92400e', lineHeight: '1.6'}}>
+                                                <strong>Implementation Tip:</strong> Consider combining multiple BCTs for a more comprehensive intervention. Prioritize BCTs that address the most critical barriers you identified.
+                                            </p>
+                                        </div>
+                                    </>
+                                ) : (
+                                    <div className="no-targets">
+                                        <h3>No BCTs Recommended</h3>
+                                        <p>Since no barriers were identified in the diagnosis, no specific BCTs are recommended at this time.</p>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        <div className="button-group">
+                            <button
+                                className="btn-secondary"
+                                onClick={handleBack}
+                                disabled={currentStep === 0}
+                            >
+                                Back
+                            </button>
+
+                            {currentStep < steps.length - 1 ? (
+                                <button
+                                    className="btn-primary"
+                                    onClick={handleNext}
+                                    disabled={!isStepComplete()}
+                                >
+                                    Next
+                                </button>
+                            ) : (
+                                <button
+                                    className="btn-primary"
+                                    onClick={() => {
+                                        setCurrentStep(0);
+                                        setBehaviorData({
+                                            targetBehavior: '',
+                                            targetPopulation: '',
+                                            context: '',
+                                            currentBehavior: ''
+                                        });
+                                        setCombAnswers({});
+                                        setIdentifiedTargets([]);
+                                        setRecommendedBCTs([]);
+                                    }}
+                                >
+                                    Start New Diagnosis
+                                </button>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
